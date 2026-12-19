@@ -9,7 +9,7 @@
 ![Drill Twin banner](docs/images/banner.png)
 
 <!-- 🎬 ADD HERE: demo video. Option A: upload the .mp4 to GitHub in an issue/PR comment and paste the link. Option B: keep it in docs/videos/ and link it below. -->
-**[▶ Watch the 1-minute documentation video](docs/videos/drill_twin_documentation.mp4)**
+
 
 ![status](https://img.shields.io/badge/status-prototype-orange)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -42,8 +42,7 @@ Tungsten carbide micro twist drill bits used for PCB holes wear gradually and ca
 
 **Goal:** detect wear, abnormal drilling behaviour and sudden breakage in real time, separate normal variation from real tool failure (fewer false alarms), identify the affected drilling cycle, and notify the operator before more defective parts are produced. It must work as a **retrofit**: nothing inside the machine is changed.
 
-<!-- 📸 ADD HERE: photo of the real setup or a PCB with missing holes -> docs/images/problem.png -->
-![The problem](docs/images/problem.png)
+
 
 ---
 
@@ -80,7 +79,7 @@ Tungsten carbide micro twist drill bits used for PCB holes wear gradually and ca
 **Design rule: the ESP32 only reads and sends. All calculation runs on the laptop.**
 
 <!-- 📸 ADD HERE: block diagram image (export from draw.io / the video scene 4) -> docs/images/architecture.png -->
-![Architecture](docs/images/architecture.png)
+
 
 ### Data frame (UDP, port 5005)
 
@@ -239,8 +238,7 @@ python bit_check.py 1.2mm          # good / bad bit check, 1.2 mm reference set
 
 Keys in `bit_check.py`: `r` save reference, `c` check, `x` clear, `q` quit.
 
-<!-- 🎬 ADD HERE: short screen recording of Steps A to C working on real hardware -> docs/videos/setup_walkthrough.mp4 -->
-**[▶ Setup walkthrough video](docs/videos/setup_walkthrough.mp4)**
+
 
 ---
 
@@ -279,7 +277,7 @@ RMS, crest factor, kurtosis, wavelet (DWT db4, level 3) energies d1, d2, d3 and 
 - **Stress index** = 0.35 × (holes / 300) + 0.35 × vibration + 0.15 × load + 0.15 × heat (10 °C rise = full).
 
 <!-- 📸 ADD HERE: plot of D per hole for healthy vs worn bit (from drill_log.csv) -> docs/images/detection_plot.png -->
-![Detection plot](docs/images/detection_plot.png)
+
 
 ---
 
@@ -287,17 +285,7 @@ RMS, crest factor, kurtosis, wavelet (DWT db4, level 3) energies d1, d2, d3 and 
 
 Dark dashboard with a big verdict card, KPI cards (life left, job, holes checked, faulty holes), four signal cards (vibration, sound, motor current, temperature), wear per hole, bit health gauge, stress built up, and the camera view.
 
-<!-- 📸 ADD HERE: full dashboard screenshot, HEALTHY state -> docs/images/dashboard_healthy.png -->
-![Dashboard healthy](docs/images/dashboard_healthy.png)
 
-<!-- 📸 ADD HERE: full dashboard screenshot, CHECK BIT / STOP state -> docs/images/dashboard_alert.png -->
-![Dashboard alert](docs/images/dashboard_alert.png)
-
-<!-- 📸 ADD HERE: camera bit check screenshot (good bit and chipped bit) -> docs/images/bit_check.png -->
-![Bit check](docs/images/bit_check.png)
-
-<!-- 🎬 ADD HERE: screen recording of a real drilling run reaching an alert -> docs/videos/live_run.mp4 -->
-**[▶ Live drilling run](docs/videos/live_run.mp4)**
 
 ---
 
