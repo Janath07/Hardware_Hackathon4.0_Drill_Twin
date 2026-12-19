@@ -5,8 +5,6 @@
 
 *A retrofit monitor that learns what a healthy bit feels like, flags wear and breakage in real time, and tells the operator which holes to check.*
 
-<!-- 📸 ADD HERE: banner image (1280x400 recommended) -> docs/images/banner.png -->
-![Drill Twin banner](docs/images/banner.png)
 
 <!-- 🎬 ADD HERE: demo video. Option A: upload the .mp4 to GitHub in an issue/PR comment and paste the link. Option B: keep it in docs/videos/ and link it below. -->
 
