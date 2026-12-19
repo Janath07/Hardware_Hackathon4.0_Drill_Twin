@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drill Twin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#000000; --card:#0d1117; --ink:#e8edf3; --mute:#98a4b3; --line:#27303b;
+    --ok:#4ade80; --ok-bg:#06260f; --warn:#facc15; --warn-bg:#2b2203; --worn:#fb923c; --worn-bg:#2d1604;
+    --bad:#f87171; --bad-bg:#2e0b0b; --info:#60a5fa; --info-bg:#08203d; --off:#9aa5b3; --off-bg:#161b22;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 20px;background:#0a0f16;border-bottom:1px solid var(--line);color:#fff}
+  header h1{margin:0;font-size:18px;letter-spacing:.2px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#8b97a6}
+  .pill.on .dot{background:#4ade80}
+  main{max-width:1180px;margin:0 auto;padding:16px 16px 28px;display:grid;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+  #verdict{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;border-width:2px}
+  #vword{font-size:38px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+  #vsent{font-size:18px;flex:1 1 320px}
+  #vsub{flex-basis:100%;color:var(--mute);font-size:14px}
+  .s-HEALTHY{background:var(--ok-bg);border-color:var(--ok);color:#86efac}
+  .s-WEAR{background:var(--warn-bg);border-color:var(--warn);color:#fde68a}
+  .s-WORN,.s-CHECK{background:var(--worn-bg);border-color:var(--worn);color:#fdba74}
+  .s-BROKEN{background:var(--bad-bg);border-color:var(--bad);color:#fca5a5}
+  .s-LEARNING{background:var(--info-bg);border-color:var(--info);color:#93c5fd}
+  .s-NODATA{background:var(--off-bg);border-color:var(--off);color:#cbd5e1}
+  .steps{display:none;gap:10px;flex-wrap:wrap}
+  .steps.show{display:flex}
+  .step{flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute);background:#0a0e13}
+  .step b{display:block;color:var(--ink)}
+  .step.now{border-color:var(--info);background:var(--info-bg);color:#93c5fd}
+  .step.done{opacity:.55}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .tile .big{font-size:32px;font-weight:700;line-height:1.1}
+  .tile .unit{font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
+  .tile .note{color:var(--mute);font-size:13px;margin-top:4px;min-height:36px}
+  .tile.off .big{color:#556070}
+  .flag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+  .flag.loud{background:var(--worn-bg);color:var(--worn)}
+  .flag.cut{background:var(--info-bg);color:var(--info)}
+  .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+  @media (max-width:860px){.two{grid-template-columns:1fr}}
+  canvas{width:100%;height:210px;display:block}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  th,td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-weight:600;color:var(--mute);font-size:12px}
+  .cam{width:100%;border-radius:8px;border:1px solid var(--line);background:#000;display:block;min-height:140px;object-fit:contain}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:13px}
+  .chip.GOOD{background:var(--ok-bg);color:var(--ok)} .chip.BAD{background:var(--bad-bg);color:var(--bad)}
+  .chip.UNKNOWN{background:var(--off-bg);color:var(--off)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #3a4553;background:#141a22;color:var(--ink);cursor:pointer}
+  button:hover{background:#1e2733}
+  button.danger.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+  button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+  ul.log{list-style:none;margin:0;padding:0;font-size:13.5px;max-height:240px;overflow:auto}
+  ul.log li{padding:4px 0;border-bottom:1px solid var(--line)}
+  ul.log .t{color:var(--mute);margin-right:8px;font-variant-numeric:tabular-nums}
+  .tag{font-weight:700;margin-right:6px}
+  .safety{border-color:#7f1d1d;background:#140808}
+  .safety h2{color:var(--bad)}
+  .safety ul{margin:0;padding-left:20px}
+  .muted{color:var(--mute)}
+  .small{font-size:13px}
+  #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1e2733;border:1px solid #3a4553;color:#fff;padding:9px 16px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+  #toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Drill Twin &middot; drill bit monitor</h1>
+  <div class="pills" id="pills" aria-label="sensor connections"></div>
+</header>
+<main>
+  <section class="card s-NODATA" id="verdict" aria-live="polite">
+    <div id="vword">…</div>
+    <div id="vsent">Connecting…</div>
+    <div id="vsub"></div>
+  </section>
+
+  <section class="card steps" id="steps" aria-label="learning steps">
+    <div class="step" data-p="zero"><b>1. Machine OFF</b>Room quiet. 3 seconds.</div>
+    <div class="step" data-p="wait"><b>2. Machine ON</b>Do not drill yet. 5 seconds.</div>
+    <div class="step" data-p="idle"><b>3. Keep it running</b>Not drilling. 3 seconds.</div>
+    <div class="step" data-p="run"><b>4. Drill 8 good holes</b>With a good, new bit.</div>
+  </section>
+
+  <section class="tiles">
+    <div class="card tile" id="t-cur"><h2>Motor current</h2><div class="big">–<span class="unit">A</span></div><div class="note"></div></div>
+    <div class="card tile" id="t-vib"><h2>Vibration</h2><div class="big">–<span class="unit">g</span></div><div class="note"></div></div>
+    <div class="card tile" id="t-snd"><h2>Sound</h2><div class="big">–<span class="unit">level</span></div><div class="note"></div></div>
+    <div class="card tile" id="t-tmp"><h2>Temperature</h2><div class="big">–<span class="unit">°C</span></div><div class="note"></div></div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>Bit wear over the drilling cycles</h2>
+      <canvas id="chart" role="img" aria-label="wear score per cycle"></canvas>
+      <div class="small muted" id="chartnote"></div>
+      <h2 style="margin-top:14px">Latest cycles</h2>
+      <table id="cycles"><thead><tr><th>Cycle</th><th>Length</th><th>Extra load</th><th>Vibration</th><th>Sound</th></tr></thead><tbody></tbody></table>
+      <div class="small muted" style="margin-top:6px">Vibration and sound are shown as multiples of the idle level learned at the start.</div>
+    </div>
+    <div class="card">
+      <h2>Camera check</h2>
+      <img class="cam" id="cam" alt="latest camera picture">
+      <div style="margin-top:10px"><span class="chip UNKNOWN" id="vchip">NOT CHECKED</span> <span class="small" id="vdetail"></span></div>
+      <div class="small muted" id="vnote" style="margin-top:4px"></div>
+      <div class="row">
+        <button id="b-check">Check bit now</button>
+        <button id="b-save" style="display:none">Save good photo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card"><h2>Events</h2><ul class="log" id="events"></ul></div>
+    <div class="card"><h2>What the monitor says</h2><ul class="log" id="msgs"></ul></div>
+  </section>
+
+  <section class="card">
+    <h2>Controls</h2>
+    <div class="row" style="margin-top:0">
+      <button class="danger" id="b-new">New bit</button>
+      <button class="danger" id="b-relearn">Learn everything again</button>
+    </div>
+    <div class="small muted" style="margin-top:8px"><b>New bit</b>: use it after you change the drill bit, then drill 8 good holes. <b>Learn everything again</b>: use it if the machine, the motor speed or the sensor positions changed.</div>
+  </section>
+
+  <section class="card safety">
+    <h2>Safety</h2>
+    <ul>
+      <li>This screen only advises. It does not stop the machine. If it says BROKEN, or you see, hear or smell anything wrong, stop the machine yourself. Know where the emergency stop is.</li>
+      <li>Wear eye protection. A tiny carbide bit can snap and throw sharp pieces. Keep hair, sleeves and loose items away from the spindle, and do not wear gloves near it.</li>
+      <li>Wait until the spindle has stopped completely before you touch the bit, the board or the sensors.</li>
+      <li>Handle bits by the shank. Put broken pieces in a closed container, not in the bin. Use dust extraction or a mask for board dust, and wash your hands afterwards.</li>
+      <li>The sensor box runs on USB low voltage only. Never connect mains to any sensor or board. Do not work on wires while the machine is powered.</li>
+      <li>This is an early version tuned on simulated data. Always look at the bit yourself before you decide.</li>
+    </ul>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = {V:"Vibration", C:"Current", M:"Sound", T:"Temperature"};
+let last = null, camTimer = 0;
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3500);}
+const fmt = (v, d=2) => (v===null||v===undefined) ? "–" : Number(v).toFixed(d);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function tile(id, big, unit, note, on, extra){
+  const el=$(id); el.classList.toggle("off", !on);
+  el.querySelector(".big").innerHTML = big + '<span class="unit">'+unit+'</span>';
+  el.querySelector(".note").innerHTML = note + (extra||"");
+}
+
+function render(s){
+  last = s;
+  // pills
+  let p = "";
+  for(const k of "VCMT") p += `<span class="pill ${s.online[k]?"on":""}"><span class="dot"></span>${NAMES[k]}</span>`;
+  p += `<span class="pill ${s.camera.online?"on":""}"><span class="dot"></span>Camera</span>`;
+  $("pills").innerHTML = p;
+
+  // verdict
+  const key = s.state.replace(/\s/g,"").replace("CHECKBIT","CHECK").replace("NODATA","NODATA");
+  const v = $("verdict"); v.className = "card s-" + key;
+  $("vword").textContent = s.state;
+  $("vsent").textContent = s.sentence;
+  let sub = s.in_cut ? "Drilling now · " : "";
+  sub += `cycle ${s.cycles} · sensor model says ${s.model_state}`;
+  if (s.camera.error) sub += " · " + s.camera.error;
+  $("vsub").textContent = sub;
+
+  // learning steps
+  const learning = s.state==="LEARNING" || s.phase!=="run";
+  const steps = $("steps"); steps.classList.toggle("show", learning && s.state!=="NO DATA");
+  const order = ["zero","wait","idle","run"]; const cur = order.indexOf(s.phase);
+  steps.querySelectorAll(".step").forEach((e,i)=>{e.classList.toggle("now", i===cur); e.classList.toggle("done", i<cur);});
+  if (s.phase==="run" && s.state==="LEARNING") $("steps").querySelector('[data-p="run"] b').textContent = `4. Drill good holes (${s.cycles} of ${s.baseline_cycles})`;
+
+  // tiles
+  const L = s.live;
+  tile("t-cur", fmt(L.amps), "A", L.amps===null ? (s.online.C ? "Measuring the zero point…" : "No current data.") :
+       (s.idle.limit ? `Idle ${fmt(s.idle.amps)} A · drilling starts above ${fmt(s.idle.limit)} A` : "Learning the idle current…"),
+       L.amps!==null, s.in_cut ? '<span class="flag cut">DRILLING</span>' : "");
+  tile("t-vib", fmt(L.vib), "g", L.vib===null ? (s.online.V ? "Measuring…" : "No vibration data.") :
+       (s.idle.vib ? `Idle ${fmt(s.idle.vib)} g` : "Learning the idle vibration…"), L.vib!==null);
+  tile("t-snd", fmt(L.snd,0), "level", L.snd===null ? (s.online.M ? "Measuring…" : "No sound data.") :
+       (L.snd_peak===null ? "" : `Loudest in the last 3 s: ${fmt(L.snd_peak,0)}`), L.snd!==null, L.loud ? '<span class="flag loud">LOUD SOUND</span>' : "");
+  tile("t-tmp", fmt(L.temp,1), "°C", L.temp===null ? "No temperature data." :
+       (L.temp_rise===null ? "" : `Change since start: ${L.temp_rise>=0?"+":""}${fmt(L.temp_rise,1)} °C`), L.temp!==null);
+
+  // chart
+  draw(s);
+  $("chartnote").textContent = s.wear.length<2 ? `The wear curve appears after the first ${s.baseline_cycles} learning cycles.` :
+      (s.life ? `Rough guess: about ${s.life} more cycles before the bit counts as worn.` : "Higher means more worn. Notice at the amber line, change the bit at the red line.");
+
+  // cycles
+  $("cycles").querySelector("tbody").innerHTML = s.rows.map(r =>
+    `<tr><td>${r.n}</td><td>${fmt(r.dur,1)} s</td><td>${r.cur===null?"–":(r.cur>=0?"+":"")+fmt(r.cur)} A</td><td>${r.vib===null?"–":"×"+fmt(r.vib,1)}</td><td>${r.snd===null?"–":"×"+fmt(r.snd,1)}</td></tr>`).join("")
+    || '<tr><td colspan="5" class="muted">No drilling cycles yet.</td></tr>';
+
+  // vision
+  const vis = s.vision, res = vis.last;
+  const chip = $("vchip"); chip.className = "chip " + (res?res.result:"UNKNOWN"); chip.textContent = res ? res.result : "NOT CHECKED";
+  $("vdetail").textContent = res ? `${res.detail} (${res.at})` : "The camera looks at the bit after each cycle.";
+  $("vnote").textContent = vis.mode==="model" ? `Using your model: ${vis.note}` :
+     vis.mode==="outline" ? `${vis.note ? vis.note + ". " : ""}Outline check: ${vis.refs} of ${vis.need} good photos saved.` : vis.note;
+  const c = s.camera;
+  $("vnote").textContent += c.online ? ` · live: ${c.fps===null?"–":c.fps.toFixed(1)} pictures/s, newest ${c.age===null?"–":c.age.toFixed(1)} s old` : "";
+  $("b-save").style.display = vis.mode==="outline" ? "" : "none";
+  $("b-save").textContent = `Save good photo (${vis.refs} of ${vis.need})`;
+
+  // logs
+  $("events").innerHTML = s.events.map(e=>`<li><span class="t">${esc(e.t)}</span><span class="tag">${esc(e.kind)}</span>${esc(e.detail)}</li>`).join("") || '<li class="muted">Nothing yet.</li>';
+  $("msgs").innerHTML = s.messages.map(m=>`<li>${esc(m)}</li>`).join("") || '<li class="muted">Nothing yet.</li>';
+}
+
+function draw(s){
+  const cv=$("chart"), dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*dpr; cv.height=h*dpr; const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const padL=34, padR=10, padT=10, padB=24, ymax=6;
+  const X=(i,n)=>padL+(n<2?0:i*(w-padL-padR)/(n-1)), Y=v=>padT+(1-Math.min(v,ymax)/ymax)*(h-padT-padB);
+  g.font="12px system-ui"; g.textBaseline="middle";
+  g.strokeStyle="#27303b"; g.fillStyle="#98a4b3"; g.lineWidth=1;
+  for(let v=0; v<=ymax; v+=2){g.beginPath();g.moveTo(padL,Y(v));g.lineTo(w-padR,Y(v));g.stroke();g.textAlign="right";g.fillText(v,padL-6,Y(v));}
+  const line=(v,c,t)=>{g.strokeStyle=c;g.setLineDash([5,4]);g.beginPath();g.moveTo(padL,Y(v));g.lineTo(w-padR,Y(v));g.stroke();g.setLineDash([]);g.fillStyle=c;g.textAlign="right";g.fillText(t,w-padR-2,Y(v)-8);};
+  line(s.wear_at,"#facc15","notice"); line(s.worn_at,"#fb923c","change the bit");
+  const n=s.wear.length;
+  if(n<1){g.fillStyle="#98a4b3";g.textAlign="center";g.fillText("waiting for cycles after learning",w/2,h/2);return;}
+  g.strokeStyle="#60a5fa"; g.lineWidth=2.5; g.lineJoin="round"; g.beginPath();
+  s.wear.forEach((v,i)=>{const x=X(i,n),y=Y(v); i?g.lineTo(x,y):g.moveTo(x,y);}); g.stroke();
+  const lx=X(n-1,n), ly=Y(s.wear[n-1]); g.fillStyle="#60a5fa"; g.beginPath(); g.arc(lx,ly,4,0,7); g.fill();
+  g.fillStyle="#98a4b3"; g.textAlign="left"; g.fillText("cycle "+s.wear_first, padL, h-9);
+  g.textAlign="right"; g.fillText("cycle "+(s.wear_first+n-1), w-padR, h-9);
+}
+
+async function poll(){
+  try{
+    const r = await fetch("/state",{cache:"no-store"}); render(await r.json());
+  }catch(e){
+    $("vword").textContent="OFFLINE"; $("vsent").textContent="The dashboard cannot reach hub.py. Is it still running?"; $("verdict").className="card s-NODATA";
+  }
+}
+let camBusy = false;                       // ask for the next picture only when the last one has arrived
+function refreshCam(){
+  if(camBusy || !(last && last.camera.online)) return;
+  camBusy = true; $("cam").src = "/cam.jpg?t=" + Date.now();
+}
+$("cam").onload = $("cam").onerror = () => { camBusy = false; setTimeout(refreshCam, 60); };
+async function act(name){
+  const r = await fetch("/action/"+name,{method:"POST"}); const j = await r.json(); toast(j.msg); poll(); return j;
+}
+function armed(btn, name){
+  btn.addEventListener("click",()=>{
+    if(btn.classList.contains("arm")){btn.classList.remove("arm");btn.textContent=btn.dataset.label;clearTimeout(btn.t);act(name);}
+    else{btn.dataset.label=btn.textContent;btn.classList.add("arm");btn.textContent="Click again to confirm";btn.t=setTimeout(()=>{btn.classList.remove("arm");btn.textContent=btn.dataset.label;},4000);}
+  });
+}
+armed($("b-new"),"new_bit"); armed($("b-relearn"),"relearn");
+$("b-check").addEventListener("click",()=>act("check_now"));
+$("b-save").addEventListener("click",()=>act("save_good"));
+window.addEventListener("resize",()=>last&&draw(last));
+poll(); setInterval(poll,700); setInterval(refreshCam,500);     // also restarts the chain if a picture got stuck
+</script>
+</body>
+</html>
